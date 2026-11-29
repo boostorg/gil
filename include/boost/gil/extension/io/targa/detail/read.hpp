@@ -253,6 +253,13 @@ private:
             if( current_byte & 0x80 ) // run length chunk (high bit = 1)
             {
                 uint8_t chunk_length = current_byte - 127;
+                size_t pixels_written = static_cast< size_t >( chunk_length ) * bytes_per_pixel;
+
+                if( pixels_written > image_size - pixel )
+                {
+                    io_error( "Run length chunk exceeds image size in targa file." );
+                }
+
                 uint8_t pixel_data[4];
                 for( size_t channel = 0; channel < bytes_per_pixel; ++channel )
                 {
@@ -270,7 +277,13 @@ private:
                 uint8_t chunk_length = current_byte + 1;
 
                 // Write the next chunk_length pixels directly
-                size_t pixels_written = chunk_length * bytes_per_pixel;
+                size_t pixels_written = static_cast< size_t >( chunk_length ) * bytes_per_pixel;
+
+                if( pixels_written > image_size - pixel )
+                {
+                    io_error( "Raw chunk exceeds image size in targa file." );
+                }
+
                 this->_io_dev.read( &image_data[pixel], pixels_written );
                 pixel += pixels_written;
             }
