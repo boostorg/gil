@@ -196,7 +196,11 @@ private:
 
                 if( isdigit( ch ))
                 {
-                    buf[ k++ ] = static_cast< char >( ch );
+                    // Leave room for the null terminator; drop excess digits.
+                    if( k < sizeof( buf ) - 1 )
+                    {
+                        buf[ k++ ] = static_cast< char >( ch );
+                    }
                 }
                 else if( k )
                 {
