@@ -149,7 +149,7 @@ jobs:
             install: clang-20
           - toolset: clang
             cxxstd: "14,17,20"
-            os: macos-14
+            os: macos-26
           - toolset: clang
             cxxstd: "14,17,20"
             os: macos-15
