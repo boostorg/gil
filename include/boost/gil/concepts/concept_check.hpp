@@ -45,15 +45,19 @@ namespace boost { namespace gil {
 #ifdef BOOST_GIL_USE_CONCEPT_CHECK
     #define BOOST_GIL_CLASS_REQUIRE(type_var, ns, concept) \
         BOOST_CLASS_REQUIRE(type_var, ns, concept);
-
-    template <typename Concept>
-    void gil_function_requires() { function_requires<Concept>(); }
 #else
     #define BOOST_GIL_CLASS_REQUIRE(type_var, ns, concept)
-
-    template <typename C>
-    void gil_function_requires() {}
 #endif
+
+// Single definition so that every translation unit sees the function at the
+// same source location, whether or not BOOST_GIL_USE_CONCEPT_CHECK is defined.
+template <typename Concept>
+void gil_function_requires()
+{
+#ifdef BOOST_GIL_USE_CONCEPT_CHECK
+    function_requires<Concept>();
+#endif
+}
 
 }} // namespace boost::gil:
 
