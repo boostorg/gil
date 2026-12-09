@@ -215,7 +215,7 @@ struct png_compression_strategy : property_base< int >
 
 struct png_compression_window_bits : property_base< int >
 {
-    static const type default_value = 9;
+    static const type default_value = 15;
 };
 
 struct png_compression_method : property_base< int >
