@@ -163,6 +163,9 @@ void test_read_and_convert_view()
 #ifdef BOOST_GIL_IO_TEST_ALLOW_WRITING_IMAGES
 void test_write_view()
 {
+    gil::image_write_info<gil::png_tag> const default_info;
+    BOOST_TEST_EQ(default_info._compression_window_bits, 15);
+
     {
         std::string filename(png_out + "write_test_string.png");
 
