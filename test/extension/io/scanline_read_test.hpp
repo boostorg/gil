@@ -14,23 +14,18 @@
 
 template< typename Image
         , typename FormatTag
+        , typename Source
         >
-void test_scanline_reader( const char* file_name )
+void test_scanline_reader( const char* file_name, Source& source )
 {
     using namespace boost::gil;
 
     // read image using scanline_read_iterator
-    using reader_t = scanline_reader
-        <
-            typename get_read_device<char const*, FormatTag>::type,
-            FormatTag
-        >;
-
-    reader_t reader = make_scanline_reader( file_name, FormatTag() );
+    auto reader = make_scanline_reader( source, FormatTag() );
 
     Image dst( reader._info._width, reader._info._height );
 
-    using iterator_t = typename reader_t::iterator_t;
+    using iterator_t = typename decltype(reader)::iterator_t;
 
     iterator_t it  = reader.begin();
     iterator_t end = reader.end();
@@ -56,6 +51,12 @@ void test_scanline_reader( const char* file_name )
     read_image( file_name, img, FormatTag() );
 
     cmp_view( view( dst ), view( img ) );
+}
+
+template< typename Image, typename FormatTag >
+void test_scanline_reader( const char* file_name )
+{
+    test_scanline_reader<Image, FormatTag>(file_name, file_name);
 }
 
 #endif // BOOST_GIL_IO_TEST_SCANLINE_READ_TEST_HPP
