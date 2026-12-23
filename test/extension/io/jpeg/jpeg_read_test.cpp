@@ -14,6 +14,7 @@
 #include "scanline_read_test.hpp"
 
 #include <cmath>
+#include <fstream>
 #include <sstream>
 #include <string>
 
@@ -88,6 +89,12 @@ void test_dct_method_read()
 void test_read_reference_images_image_iterator()
 {
     test_scanline_reader<gil::rgb8_image_t, gil::jpeg_tag>(jpeg_filename.c_str());
+
+    std::ifstream input(jpeg_filename, std::ios::binary);
+    test_scanline_reader<gil::rgb8_image_t, gil::jpeg_tag>(jpeg_filename.c_str(), input);
+
+    gil::detail::filesystem::path const path(jpeg_filename);
+    test_scanline_reader<gil::rgb8_image_t, gil::jpeg_tag>(jpeg_filename.c_str(), path);
 }
 
 int main()

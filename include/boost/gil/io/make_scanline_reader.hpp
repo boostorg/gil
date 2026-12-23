@@ -61,10 +61,10 @@ auto make_scanline_reader(std::wstring const& file_name, FormatTag const&)
 
 template <typename FormatTag>
 inline
-auto make_scanline_reader(detail::filesystem::path const& path, FormatTag const&)
+auto make_scanline_reader(detail::filesystem::path const& path, FormatTag const& tag)
     -> typename get_scanline_reader<std::wstring, FormatTag>::type
 {
-    return make_scanline_reader(path.wstring(), image_read_settings<FormatTag>());
+    return make_scanline_reader(path.wstring(), tag);
 }
 
 template <typename Device, typename FormatTag>
@@ -80,7 +80,10 @@ auto make_scanline_reader(Device& io_dev, FormatTag const&,
     >::type* /*dummy*/ = nullptr)
     -> typename get_scanline_reader<Device, FormatTag>::type
 {
-    return make_scanline_reader(io_dev, image_read_settings<FormatTag>());
+    using device_t = typename get_read_device<Device, FormatTag>::type;
+    device_t device(io_dev);
+    return typename get_scanline_reader<Device, FormatTag>::type(
+        device, image_read_settings<FormatTag>());
 }
 
 }} // namespace boost::gil

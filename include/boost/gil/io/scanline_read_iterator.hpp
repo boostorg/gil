@@ -27,15 +27,12 @@ namespace boost { namespace gil {
 /// Input iterator to read images.
 template <typename Reader>
 class scanline_read_iterator
-    : public boost::stl_interfaces::iterator_interface<scanline_read_iterator<Reader>, byte_t*, std::input_iterator_tag>
+    : public boost::stl_interfaces::iterator_interface<
+#if !BOOST_STL_INTERFACES_USE_DEDUCED_THIS
+          scanline_read_iterator<Reader>,
+#endif
+          std::input_iterator_tag, byte_t*, byte_t*>
 {
-private:
-    using base_t = boost::stl_interfaces::iterator_interface
-        <
-            scanline_read_iterator<Reader>,
-            byte_t*,
-            std::input_iterator_tag
-        >;
 public:
     scanline_read_iterator(Reader& reader, int pos = 0)
         : reader_(reader), pos_(pos)
@@ -69,7 +66,7 @@ private:
         return pos_ == rhs.pos_;
     }
 
-    typename base_t::reference dereference() const
+    byte_t* dereference() const
     {
         if (read_scanline_)
         {
