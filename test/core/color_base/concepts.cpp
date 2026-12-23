@@ -38,14 +38,10 @@ int main()
             gil::detail::homogeneous_color_base<std::uint8_t, gil::gray_layout_t, 1>
         >>();
 
-    // FIXME: https://github.com/boostorg/gil/issues/271
-    //function_requires
-    //<
-    //    gil::ColorBaseConcept
-    //    <
-    //        gil::detail::homogeneous_color_base<std::uint8_t, gil::rgb_layout_t, 3>
-    //    >
-    //>();
+    function_requires<gil::ColorBaseConcept
+        <
+            gil::detail::homogeneous_color_base<std::uint8_t, gil::rgb_layout_t, 3>
+        >>();
 
     function_requires<gil::ColorBaseConcept<gil::gray8_pixel_t>>();
     function_requires<gil::ColorBaseConcept<gil::rgb8_pixel_t>>();

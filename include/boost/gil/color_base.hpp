@@ -9,6 +9,7 @@
 #ifndef BOOST_GIL_COLOR_BASE_HPP
 #define BOOST_GIL_COLOR_BASE_HPP
 
+#include <boost/gil/color_base_algorithm.hpp>
 #include <boost/gil/utilities.hpp>
 #include <boost/gil/concepts.hpp>
 #include <boost/gil/detail/mp11.hpp>
@@ -550,6 +551,22 @@ private:
 #if BOOST_WORKAROUND(BOOST_MSVC, >= 1400)
 #pragma warning(pop)
 #endif
+
+template <typename E1, typename L1, typename E2, typename L2, int K>
+auto operator==(homogeneous_color_base<E1, L1, K> const& lhs,
+                homogeneous_color_base<E2, L2, K> const& rhs)
+    -> std::enable_if_t<std::is_same<typename L1::color_space_t, typename L2::color_space_t>::value, bool>
+{
+    return gil::static_equal(lhs, rhs);
+}
+
+template <typename E1, typename L1, typename E2, typename L2, int K>
+auto operator!=(homogeneous_color_base<E1, L1, K> const& lhs,
+                homogeneous_color_base<E2, L2, K> const& rhs)
+    -> decltype(!(lhs == rhs))
+{
+    return !(lhs == rhs);
+}
 
 // The following way of casting adjacent channels (the contents of color_base) into an array appears to be unsafe
 // -- there is no guarantee that the compiler won't add any padding between adjacent channels.
