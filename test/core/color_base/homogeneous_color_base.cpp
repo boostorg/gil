@@ -124,6 +124,22 @@ void test_homogeneous_color_base_5_value_constructor()
     BOOST_TEST_EQ(f.at(e0), f.at(e4));
 }
 
+void test_homogeneous_color_base_equality()
+{
+    using rgb = gil::detail::homogeneous_color_base<std::uint8_t, gil::rgb_layout_t, 3>;
+    using bgr_ref = gil::detail::homogeneous_color_base<int&, gil::bgr_layout_t, 3>;
+    rgb const value{1, 2, 3};
+    int red = 1, green = 2, blue = 3;
+    bgr_ref const reordered{blue, green, red};
+
+    BOOST_TEST(value == value);
+    BOOST_TEST(value == reordered);
+    BOOST_TEST(!(reordered != value));
+    ++green;
+    BOOST_TEST(reordered != value);
+    BOOST_TEST(!(value == reordered));
+}
+
 int main()
 {
     test_homogeneous_color_base_1_default_constructor();
@@ -136,6 +152,7 @@ int main()
     test_homogeneous_color_base_4_value_constructor();
     test_homogeneous_color_base_5_default_constructor();
     test_homogeneous_color_base_5_value_constructor();
+    test_homogeneous_color_base_equality();
 
     return ::boost::report_errors();
 }
