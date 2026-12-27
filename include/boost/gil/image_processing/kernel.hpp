@@ -167,9 +167,7 @@ public:
 
     explicit kernel_2d_adaptor(std::size_t center_y, std::size_t center_x)
         : center_(center_x, center_y)
-    {
-        BOOST_ASSERT(center_.y < this->size() && center_.x < this->size());
-    }
+    {}
 
     kernel_2d_adaptor(std::size_t size, std::size_t center_y, std::size_t center_x)
         : Core(size * size), square_size(size), center_(center_x, center_y)
@@ -311,13 +309,13 @@ public:
         parent_t(center_y, center_x)
     {
         this->square_size = Size;
+        BOOST_ASSERT(center_y < Size && center_x < Size);
     }
 
     template <typename FwdIterator>
     explicit kernel_2d_fixed(FwdIterator elements, std::size_t center_y, std::size_t center_x)
-        : parent_t(center_y, center_x)
+        : kernel_2d_fixed(center_y, center_x)
     {
-        this->square_size = Size;
         detail::copy_n(elements, Size * Size, this->begin());
     }
 
