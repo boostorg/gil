@@ -6,7 +6,6 @@
 // See accompanying file LICENSE_1_0.txt or copy at
 // http://www.boost.org/LICENSE_1_0.txt
 //
-#define BOOST_DISABLE_ASSERTS 1 // kernel_1d_adaptor assertions are too strict
 #include <boost/gil.hpp>
 #include <boost/gil/image_processing/kernel.hpp>
 
@@ -78,8 +77,10 @@ void test_kernel_1d_fixed_parameterized_constructor_with_iterator()
 void test_kernel_2d_fixed_parameterized_constructor_with_iterator()
 {
 //    // FIXME: The constructor should throw if v.size() < k.size()
-    std::array<int, 81> v;
+    std::array<int, 81> v{};
+    v[40] = 7;
     gil::detail::kernel_2d_fixed<int, 9> k(v.cbegin(), 4, 4);
+    BOOST_TEST_EQ(k.at(4, 4), 7);
     BOOST_TEST_EQ((gil::detail::kernel_2d_fixed<int, 9>::static_size), 9);
     BOOST_TEST_EQ(k.center_y(), 4);
     BOOST_TEST_EQ(k.center_x(), 4);
