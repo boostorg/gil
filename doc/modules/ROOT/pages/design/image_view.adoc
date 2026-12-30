@@ -221,6 +221,52 @@ image_view<...> planar_rgb_view(
 Note that the supplied pixel/channel iterators could be constant (read-only),
 in which case the returned view is a constant-value (immutable) view.
 
+=== Passing Interleaved Pixels to Other APIs
+
+For a non-empty, basic homogeneous interleaved view with a pointer as its
+`x_iterator`, `interleaved_view_get_raw_data` returns a pointer to the first
+channel of the first pixel. For byte-addressable views,
+`view.pixels().row_size()` gives the distance in bytes between successive rows.
+Pass both to an API that expects the corresponding channel type and layout.
+
+For example, this view uses three RGB pixels per row but has storage for four.
+It shares the supplied pixels rather than copying them.
+
+[source,cpp]
+----
+#include <boost/gil.hpp>
+#include <cassert>
+#include <type_traits>
+
+int main()
+{
+    namespace gil = boost::gil;
+
+    gil::rgb8_pixel_t pixels[8]{};
+    auto v = gil::interleaved_view(3, 2, pixels, 4 * sizeof(pixels[0]));
+
+    auto* data = gil::interleaved_view_get_raw_data(v);
+    auto row_stride = v.pixels().row_size();
+    assert(row_stride == 4 * sizeof(pixels[0]));
+    assert(data == &gil::at_c<0>(pixels[0]));
+
+    auto cv = gil::interleaved_view(3, 2,
+        static_cast<gil::rgb8_pixel_t const*>(pixels), row_stride);
+    auto* read_only = gil::interleaved_view_get_raw_data(cv);
+    assert(read_only == data);
+    static_assert(std::is_same<decltype(read_only), unsigned char const*>::value, "");
+
+    gil::at_c<0>(v(0, 1)) = 42;
+    assert(gil::at_c<0>(pixels[4]) == 42);
+    assert(!v.is_1d_traversable());
+}
+----
+
+The pixel storage must remain valid for as long as the view or raw pointer is
+used. Do not assume a view is tightly packed just because a raw pointer is
+available: rows can have padding, as above, or a negative stride. If a receiving
+API expects contiguous rows, copy the view into a tightly packed image first.
+
 === Creating Image Views from Other Image Views
 
 It is possible to construct one image view from another by changing some
