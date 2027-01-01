@@ -132,5 +132,19 @@ int main()
     BOOST_TEST(gil::equal_pixels(gil::view(obtained_dil_iter2), gil::view(expected_dil_iter2)));
     BOOST_TEST(gil::equal_pixels(gil::view(obtained_er_iter2), gil::view(expected_er_iter2)));
 
+    gil::top_hat(const_view(original_img), view(obtained_top_hat), ker_mat);
+    gil::black_hat(const_view(original_img), view(obtained_black_hat), ker_mat);
+    BOOST_TEST(gil::equal_pixels(view(obtained_top_hat), view(expected_top_hat)));
+    BOOST_TEST(gil::equal_pixels(view(obtained_black_hat), view(expected_black_hat)));
+
+    gil::top_hat(gil::flipped_left_right_view(const_view(original_img)),
+                 view(obtained_top_hat), ker_mat);
+    gil::black_hat(gil::flipped_left_right_view(const_view(original_img)),
+                   view(obtained_black_hat), ker_mat);
+    BOOST_TEST(gil::equal_pixels(view(obtained_top_hat),
+                                 gil::flipped_left_right_view(const_view(expected_top_hat))));
+    BOOST_TEST(gil::equal_pixels(view(obtained_black_hat),
+                                 gil::flipped_left_right_view(const_view(expected_black_hat))));
+
     return boost::report_errors();
 }
