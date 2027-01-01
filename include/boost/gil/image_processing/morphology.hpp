@@ -126,10 +126,11 @@ void morph(SrcView const& src_view, DstView const& dst_view, Kernel const& ker_m
 /// \param src_view2 - Second parameter for subtraction of views.
 /// \param diff_view - View containing result of the subtraction of second view from
 /// the first view.
-/// \tparam SrcView type of source/Input images used for subtraction.
+/// \tparam SrcView1 type of first source image view.
+/// \tparam SrcView2 type of second source image view.
 /// \tparam DiffView type of image view containing the result of subtraction.
-template <typename SrcView, typename DiffView>
-void difference_impl(SrcView const& src_view1, SrcView const& src_view2, DiffView const& diff_view)
+template <typename SrcView1, typename SrcView2, typename DiffView>
+void difference_impl(SrcView1 const& src_view1, SrcView2 const& src_view2, DiffView const& diff_view)
 {
     for (std::ptrdiff_t view_row = 0; view_row < src_view1.height(); ++view_row)
         for (std::ptrdiff_t view_col = 0; view_col < src_view1.width(); ++view_col)
@@ -142,16 +143,20 @@ void difference_impl(SrcView const& src_view1, SrcView const& src_view2, DiffVie
 /// \param src_view1 - First parameter for subtraction of views.
 /// \param src_view2 - Second parameter for subtraction of views.
 /// \param diff_view - View containing result of the subtraction of second view from the first view.
-/// \tparam SrcView type of source/Input images used for subtraction.
+/// \tparam SrcView1 type of first source image view.
+/// \tparam SrcView2 type of second source image view.
 /// \tparam DiffView type of image view containing the result of subtraction.
-template <typename SrcView, typename DiffView>
-void difference(SrcView const& src_view1, SrcView const& src_view2, DiffView const& diff_view)
+template <typename SrcView1, typename SrcView2, typename DiffView>
+void difference(SrcView1 const& src_view1, SrcView2 const& src_view2, DiffView const& diff_view)
 {
-    gil_function_requires<ImageViewConcept<SrcView>>();
+    gil_function_requires<ImageViewConcept<SrcView1>>();
+    gil_function_requires<ImageViewConcept<SrcView2>>();
     gil_function_requires<MutableImageViewConcept<DiffView>>();
 
     gil_function_requires<ColorSpacesCompatibleConcept<
-        typename color_space_type<SrcView>::type, typename color_space_type<DiffView>::type>>();
+        typename color_space_type<SrcView1>::type, typename color_space_type<DiffView>::type>>();
+    gil_function_requires<ColorSpacesCompatibleConcept<
+        typename color_space_type<SrcView2>::type, typename color_space_type<DiffView>::type>>();
 
     for (std::size_t i = 0; i < src_view1.num_channels(); i++)
     {
